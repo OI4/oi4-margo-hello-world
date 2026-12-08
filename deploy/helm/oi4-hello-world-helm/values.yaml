@@ -1,0 +1,12 @@
+image:
+  repository: harbor.machine:8443/library/oi4-hello-world
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+# Set by the device agent from the Margo deployment parameter "greeting"
+GREETING: "Hello World"
+
+service:
+  type: NodePort
+  port: 8080
+  nodePort: 30090

@@ -1,0 +1,96 @@
+# Margo Application Description for the OI4 Hello World service.
+# One package, two deployment profiles: the Workload Fleet Manager picks the
+# profile that matches the target device (Docker Compose or Helm/Kubernetes).
+apiVersion: v1
+kind: ApplicationDescription
+id: oi4-hello-world
+metadata:
+  name: OI4 Margo Hello World
+  description: Minimal Go web service that greets from any Margo-compliant edge device
+  version: 1.0.0
+  catalog:
+    application:
+      icon: ./resources/icon.svg
+      tagline: Build once – deploy to every Margo device.
+      descriptionFile: ./resources/description.md
+      releaseNotes: ./resources/release-notes.md
+      licenseFile: ./resources/license.txt
+      site: https://github.com/OI4/oi4-margo-hello-world
+      tags: ["hello-world", "demo", "oi4", "go"]
+    author:
+      - name: OI4 Margo Sandbox Team
+    organization:
+      - name: Open Industry 4.0 Alliance
+        site: https://openindustry4.com
+deploymentProfiles:
+  - type: compose
+    id: oi4-hello-world-compose
+    description: Runs the service with Docker Compose on Docker-based devices (port 8090).
+    components:
+      - name: hello-world-compose
+        properties:
+          repository: oci://harbor.machine:8443/library/oi4-hello-world-compose
+          revision: 1.0.0
+          wait: true
+          timeout: 5m0s
+    deviceConstraints:
+      capacityRequirements:
+        cpu:
+          cores: 1
+          architectures: ["amd64"]
+        memory: 256Mi
+        storage: 1Gi
+      eligibilityRules:
+        - propertySelector:
+            matchExpressions:
+              - key: /supportedDeploymentTypes
+                operator: In
+                values: ["compose"]
+              - key: /supportedRuntimes
+                operator: In
+                values: ["oci"]
+  - type: helm
+    id: oi4-hello-world-helm
+    description: Runs the service with Helm on Kubernetes/K3s-based devices (NodePort 30090).
+    components:
+      - name: hello-world-helm
+        properties:
+          repository: oci://harbor.machine:8443/library/oi4-hello-world-helm
+          revision: 1.0.0
+          wait: true
+          timeout: 5m0s
+    deviceConstraints:
+      capacityRequirements:
+        cpu:
+          cores: 1
+          architectures: ["amd64"]
+        memory: 256Mi
+        storage: 1Gi
+      eligibilityRules:
+        - propertySelector:
+            matchExpressions:
+              - key: /supportedDeploymentTypes
+                operator: In
+                values: ["helm"]
+              - key: /supportedRuntimes
+                operator: In
+                values: ["oci"]
+parameters:
+  greeting:
+    value: Hello World
+    targets:
+      - pointer: GREETING
+        components: ["hello-world-compose", "hello-world-helm"]
+configuration:
+  sections:
+    - name: Hello World Settings
+      settings:
+        - parameter: greeting
+          name: Greeting
+          description: Text shown by the service on its start page
+          schema: greetingText
+  schema:
+    - name: greetingText
+      dataType: string
+      maxLength: 60
+      allowEmpty: false

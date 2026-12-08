@@ -1,0 +1,11 @@
+# Compose deployment profile – used on Docker-based Margo devices.
+# GREETING is injected by the device agent from the Margo deployment parameter "greeting".
+services:
+  hello-world:
+    image: harbor.machine:8443/library/oi4-hello-world:1.0.0
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    environment:
+      GREETING: ${GREETING:-Hello World}
+      DEPLOYMENT_TYPE: compose

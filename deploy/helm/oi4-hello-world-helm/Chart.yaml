@@ -1,0 +1,6 @@
+apiVersion: v2
+name: oi4-hello-world-helm
+description: Helm deployment profile of the OI4 Margo Hello World service (Kubernetes/K3s-based Margo devices)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

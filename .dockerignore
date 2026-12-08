@@ -1,0 +1,7 @@
+.git
+.github
+deploy
+margo
+scripts
+dist
+*.md

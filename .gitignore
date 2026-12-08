@@ -1,0 +1,5 @@
+/dist/
+*.tgz
+*.tar.gz
+.DS_Store
+.idea/
